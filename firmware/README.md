@@ -47,3 +47,23 @@ took 75.4 ms in the initial run and 70.3 ms with the published runner. All 20 US
 round trips also passed after each firmware restoration.
 
 Servo limits and movement sequencing should be implemented as deterministic control logic.
+
+## Single PCA9685 diagnostic
+
+With servo power disconnected and no servos attached, use the
+[logic wiring](../hardware/README.md) and power the ESP32 via USB only.
+The [probe](pca9685_probe/pca9685_probe.ino) reads address 0x40 on
+SDA 21 and SCL 22 at 100 kHz every two seconds. It selects register
+addresses without writing configuration or PWM data. Upload replaces
+the existing sketch. Substitute the current serial port for COM3.
+
+```powershell
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/pca9685_probe
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 --upload-property upload.speed=115200 firmware/pca9685_probe
+python software/read_serial.py COM3 --seconds 8
+```
+
+2026-12-19, board 1, ESP32 core 4.0.0: upload failed at 921600 baud,
+then succeeded at 115200 with flash verification. Four consecutive reads
+returned `0x40 MODE1=11 MODE2=04 PRE_SCALE=1E` (hex). This confirms
+communication only. Servo power, motion and the second board remain untested.
