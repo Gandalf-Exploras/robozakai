@@ -120,8 +120,16 @@ Suitability under load remains unverified.
 ### No-load observation, 2026-12-19
 
 One ENEGON was connected to the Power MB V2 through a snap-to-barrel
-adapter. The green LED was lit with no visible output load. Output
-voltages and polarity have not been measured. Check the 5 V and 3.3 V
-outputs against GND before connecting any board or servo.
+adapter. The green LED was lit with no visible output load. The owner's KAIWEETS KM100s displayed the following DC readings
+with no boards or servos connected.
+
+| Output | Reading | Difference from nominal |
+| --- | --- | --- |
+| 5 V | 5.01 V | +0.01 V |
+| 3.3 V | 3.32 V | +0.02 V |
+
+These readings do not establish voltage stability under load or available
+servo startup current. Check logic power under load separately before
+adding the SG90.
 
 [No-load setup](photos/mb-v2-no-load.jpg)
