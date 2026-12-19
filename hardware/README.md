@@ -133,3 +133,13 @@ servo startup current. Check logic power under load separately before
 adding the SG90.
 
 [No-load setup](photos/mb-v2-no-load.jpg)
+
+### Battery-powered logic test, 2026-12-19
+
+Owner-reported setup: ENEGON to Power MB V2, USB-A to ESP32 USB-C,
+PCA9685 logic via the four jumpers. The owner observed the LEDs on.
+Two independent Wi-Fi status sessions without serial access returned
+`ROBOZAK bench-2 0x40 MODE1=11 MODE2=04 PRE_SCALE=1E`.
+Windows restored its original Wi-Fi after each check. This verifies short
+battery-powered communication only. No servo load, temperature, runtime
+or supply voltage under load was tested.
