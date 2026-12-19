@@ -195,9 +195,10 @@ before soldering. Avoid routing motor current through side headers.
 
 ### Battery placement under evaluation
 
-Check the gap between the torso servos with an inert mock-up. Include the
-snap, cable bend, insulation and retention. Check full linkage travel and
-provide a protected cable exit and access for removal. No fit confirmed.
+On 2026-12-20 the owner confirmed a static fit for three ENEGON 9 V
+units inside the torso. Electrical suitability remains unverified.
+Check clearance with clips, cable bends, insulation and retention
+throughout shoulder travel. Allow for removal and a protected cable exit.
 Log rail minima, peak current, temperature, resets and runtime for logic,
 two drivers, then a qualified unloaded SG90 supply and later each sensor.
 If needed, evaluate separate regulated supplies with a shared reference.
