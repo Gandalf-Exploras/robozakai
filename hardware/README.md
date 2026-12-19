@@ -47,3 +47,41 @@ black is GND. All six address pads appear open. Test each board separately
 and confirm distinct addresses before sharing the bus.
 
 [Driver front](../docs/devices/pca9685/front.jpg) · [Driver back](../docs/devices/pca9685/back.jpg) · [Power module detail](../docs/devices/elegoo-power-mb-v2/detail.jpg)
+
+## RoboZakAI wiring colours
+
+Use this convention for new project leads. Follow the actual pin labels
+on factory cables and boards. The PCA9685 red header row carries servo
+V+, even though the red jumper below carries 3.3 V logic.
+
+| Lead | Function | Connection or status |
+| --- | --- | --- |
+| Red | Logic supply | ESP32 3V3 to driver VCC |
+| Black | Common ground | GND to GND |
+| White | I2C data | D21 to SDA (light grey in the drawing for contrast) |
+| Orange | I2C clock | D22 to SCL |
+| Yellow | PWM | Reserved for servo signals |
+| Purple | Servo supply | Reserved for V+ |
+| Blue | Auxiliary signals | Reserved |
+
+### Assembly record, 2026-12-19
+
+[Overview](photos/overview.jpg) · [ESP32 leads](photos/esp32.jpg) · [PCA9685 leads](photos/driver.jpg)
+
+The two boards are on standoffs. Four leads appear to match the table.
+OE, V+, the green terminal and servo connectors are open. Visual review
+only. Continuity, I2C detection and loaded power tests are pending.
+
+### Original robot, 2026-12-07
+
+[Front](photos/body-front.jpg) · [Rear and cable routing](photos/body-back.jpg)
+
+These views document installed servos and routing. They do not confirm
+the individual servo labels. Plan for 16 body servos and a later head
+servo, excluding grippers. Start with one unloaded ELEGOO micro servo.
+Use battery power from the first test with separate logic and motor
+branches and common ground. Validate peak demand and headroom separately.
+
+Local reference videos in the original disc archive:
+- CD1/video/rzak_servo.swf
+- CD2/video/dea_zak_c02_servomotoreABC.swf
