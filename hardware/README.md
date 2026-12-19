@@ -116,3 +116,12 @@ polarity first. Never connect directly to PCA9685 V+ or the SG90.
 Suitability under load remains unverified.
 
 [Battery label](photos/enegon.jpg)
+
+### No-load observation, 2026-12-19
+
+One ENEGON was connected to the Power MB V2 through a snap-to-barrel
+adapter. The green LED was lit with no visible output load. Output
+voltages and polarity have not been measured. Check the 5 V and 3.3 V
+outputs against GND before connecting any board or servo.
+
+[No-load setup](photos/mb-v2-no-load.jpg)
