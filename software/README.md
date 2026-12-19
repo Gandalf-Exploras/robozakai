@@ -1,8 +1,8 @@
 # Computer software
 
-This directory is reserved for the Python application running on a computer. Its responsibilities may include communication, a user interface, and optional AI features.
+For the paired bench-2 ESP32 use the [status runbook](../docs/bench-runbook.md) or the [firmware update guide](../firmware/README.md#direct-wi-fi-ota-windows-single-bench-esp32).
 
-The communication protocol and dependencies will be chosen once the controller is defined.
+**The older LAN and direct diagnostic scripts below replace the installed sketch and restore the USB diagnostic.** They do not restore bench-2.
 
 ## List serial ports (Windows)
 

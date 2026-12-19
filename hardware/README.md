@@ -27,7 +27,12 @@ does not establish barrel jack polarity or regulator part numbers.
 
 With the green terminal at the top, the populated left header reads from
 top to bottom as follows. The drawing represents connectivity, not scale.
-Crossing lines have no electrical junction.
+Crossing lines have no electrical junction. The lower section shows the
+battery clip, barrel plug and Power MB V2 USB-A to ESP32 USB-C cable.
+Paired lines represent the power contacts inside each cable, not bare
+jumpers. The upper red lead carries 3.3 V. The battery input, regulated
+USB supply and logic rail are distinct. These simplified parts have no
+PCB footprints. Servo power and channel 0 are pending in issue #13.
 
 | Driver | ESP32 DEVKITV1 |
 | --- | --- |
@@ -58,7 +63,7 @@ V+, even though the red jumper below carries 3.3 V logic.
 | --- | --- | --- |
 | Red | Logic supply | ESP32 3V3 to driver VCC |
 | Black | Common ground | GND to GND |
-| White | I2C data | D21 to SDA (light grey in the drawing for contrast) |
+| White | I2C data | D21 to SDA (outlined in the SVG for contrast) |
 | Orange | I2C clock | D22 to SCL |
 | Yellow | PWM | Reserved for servo signals |
 | Purple | Servo supply | Reserved for V+ |
@@ -125,8 +130,8 @@ with no boards or servos connected.
 
 | Output | Reading | Difference from nominal |
 | --- | --- | --- |
-| 5 V | 5.01 V | +0.01 V |
-| 3.3 V | 3.32 V | +0.02 V |
+| [5 V](photos/meter-5v.jpg) | 5.01 V | +0.01 V |
+| [3.3 V](photos/meter-3v3.jpg) | 3.32 V | +0.02 V |
 
 These readings do not establish voltage stability under load or available
 servo startup current. Check logic power under load separately before

@@ -52,9 +52,9 @@ For comparison, the [ESP-WROOM-32 datasheet](https://documentation.espressif.com
 - The owner confirmed that COM3 disappears when the board is disconnected and returns when it is reconnected. Port numbers can change.
 - Serial output was readable at **115200 baud** during a 10-second observation on 2026-11-19.
 
-## Serial observation
+## Serial observation, 2026-11-19
 
-The board repeatedly printed boot messages including `rst:0x10 (RTCWDT_RTC_RESET)` during the observation. The same pattern appeared during a second four-second observation after the owner disconnected and reconnected the board. This suggests repeated resets, but their cause is not established. The firmware currently installed and its expected behavior are unknown. Opening a serial port can reset some boards, so these observations alone do not establish what happens while the port is closed.
+The board repeatedly printed boot messages including `rst:0x10 (RTCWDT_RTC_RESET)` during the observation. The same pattern appeared during a second four-second observation after the owner disconnected and reconnected the board. This suggests repeated resets, but their cause is not established. The firmware at the time was unidentified. Opening a serial port can reset some boards, so these observations alone do not establish what happens while the port is closed.
 
 The owner then connected a second board; a five-second observation on COM3 showed the same repeated boot messages. Both tests used the same connection setup. This does not establish that either board is defective.
 
@@ -62,6 +62,5 @@ Espressif documents `RTCWDT_RTC_RESET` as an RTC watchdog reset; the watchdog ca
 
 ## To confirm
 
-- Identify the exact board profile, processor, memory, connectors, and power requirements.
-- Determine whether the firmware is factory-installed or was previously changed.
+- Confirm VIN limits and sustained power requirements. The bench board reported ESP32-D0WD-V3 rev 3.1 and ran bench-2 with the generic ESP32 Dev Module profile on 2026-12-19. See the [runbook](../../bench-runbook.md).
 - Investigate the repeated resets before using the board for robot control.
