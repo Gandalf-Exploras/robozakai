@@ -101,3 +101,18 @@ Expected factory lead mapping for the proposed channel 0 test:
 
 Keep unplugged until the driver passes I2C detection and the servo supply
 voltage, polarity and transient current capacity are verified.
+
+[SG90 label](photos/sg90-label.jpg) · [Output shaft and lead](photos/sg90-shaft.jpg)
+
+### ENEGON rechargeable batteries
+
+Two available per owner. The photographed label reads 9 V, 650 mAh,
+Li-ion, Micro USB rechargeable. [ENEGON specifications](https://enegonelectronics.com/products/enegon-9v-direct-usb-rechargeable-lithium-ion-650mah-batteries-with-2-in-1-micro-usb-cable-for-micro-phone)
+list 8.4 V fully charged and 5 V / 1 A charging input. Neither the input
+rating nor the capacity establishes available peak discharge current.
+
+Candidate for the Power MB V2 input only. Verify actual voltage and plug
+polarity first. Never connect directly to PCA9685 V+ or the SG90.
+Suitability under load remains unverified.
+
+[Battery label](photos/enegon.jpg)
