@@ -45,3 +45,5 @@ for initial I2C detection. Verify terminal polarity, channel order and
 servo ratings before adding motor power. Yellow is PWM, red is V+ and
 black is GND. All six address pads appear open. Test each board separately
 and confirm distinct addresses before sharing the bus.
+
+[Driver front](../docs/devices/pca9685/front.jpg) · [Driver back](../docs/devices/pca9685/back.jpg) · [Power module detail](../docs/devices/elegoo-power-mb-v2/detail.jpg)
