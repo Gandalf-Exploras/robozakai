@@ -47,3 +47,74 @@ took 75.4 ms in the initial run and 70.3 ms with the published runner. All 20 US
 round trips also passed after each firmware restoration.
 
 Servo limits and movement sequencing should be implemented as deterministic control logic.
+
+## Single PCA9685 diagnostic
+
+With servo power disconnected and no servos attached, use the
+[logic wiring](../hardware/README.md) and power the ESP32 via USB only.
+The [probe](pca9685_probe/pca9685_probe.ino) reads address 0x40 on
+SDA 21 and SCL 22 at 100 kHz every two seconds. It selects register
+addresses without writing configuration or PWM data. Upload replaces
+the existing sketch. Substitute the current serial port for COM3.
+
+```powershell
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/pca9685_probe
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 --upload-property upload.speed=115200 firmware/pca9685_probe
+python software/read_serial.py COM3 --seconds 8
+```
+
+2026-12-19, board 1, ESP32 core 4.0.0: upload failed at 921600 baud,
+then succeeded at 115200 with flash verification. Four consecutive reads
+returned `0x40 MODE1=11 MODE2=04 PRE_SCALE=1E` (hex). This confirms
+communication only. Servo power, motion and the second board remain untested.
+
+## Direct Wi-Fi OTA (Windows, single bench ESP32)
+
+Keep the servo supply disconnected. The [bench firmware](robozak_ota/robozak_ota.ino)
+only probes the PCA9685 and accepts updates. It opens a one-client WPA2
+network for three minutes after pairing or reboot. Reset with EN to reopen.
+The I2C report continues over serial at 115200 after Wi-Fi closes.
+
+Install the Espressif Arduino core 4.0.0, pySerial and Arduino CLI.
+Use an OTA-capable default partition layout. From the repository root,
+build the current application, then flash **only for initial installation
+or USB recovery** (substitute the actual port).
+
+```powershell
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir "$env:TEMP\rz-build" firmware/robozak_ota
+arduino-cli upload --fqbn esp32:esp32:esp32 --upload-property upload.speed=115200 -p COM3 --input-dir "$env:TEMP\rz-build" firmware/robozak_ota
+.\.venv\Scripts\python.exe software/ota_direct.py --pair COM3 --current bench-2
+```
+
+Pair once on a trusted USB connection. The Windows helper generates two
+random secrets for WPA2 and application access. They persist in ESP32
+NVS and in a user-bound DPAPI file under %LOCALAPPDATA%\RoboZakAI.
+NVS is not encrypted by this sketch. Do not share the pairing file or
+commit it. A normal sketch upload preserves NVS. Loss of the pairing
+record requires USB recovery and clearing the rz-ota key before pairing
+again. Do not erase unrelated settings.
+
+For later updates, change VERSION (e.g. bench-3), preserve the OTA code,
+repeat only the compile command, then reset the board and run:
+
+```powershell
+.\.venv\Scripts\python.exe software/ota_direct.py --current bench-2 --new bench-3 --image "$env:TEMP\rz-build\robozak_ota.ino.bin"
+```
+
+The helper temporarily leaves the saved Windows Wi-Fi network and restores
+it on exit. Use only a trusted build. WPA2 protects the local link, the
+application checks a separate token and Update verifies the transferred
+SHA-256 before switching partitions. No TLS, firmware signature or automatic
+rollback is configured. Keep power stable and USB recovery accessible.
+To check the active version without updating, omit --new and --image.
+
+### Hardware test, 2026-12-19
+
+On the bench ESP32, bench-1 was installed over COM3 at 115200 baud.
+The PC paired via USB and sent bench-2 over the private access point.
+After restart the board reported
+`ROBOZAK bench-2 0x40 MODE1=11 MODE2=04 PRE_SCALE=1E`.
+A second Wi-Fi session without serial access confirmed the same result.
+Both sessions rejected the invalid token and restored the original Windows
+Wi-Fi profile. USB supplied power throughout. Battery operation and
+servo motion were not tested.
