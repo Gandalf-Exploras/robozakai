@@ -85,3 +85,19 @@ branches and common ground. Validate peak demand and headroom separately.
 Local reference videos in the original disc archive:
 - CD1/video/rzak_servo.swf
 - CD2/video/dea_zak_c02_servomotoreABC.swf
+
+### ELEGOO kit micro servo (candidate SG90)
+
+The top view shows a blue case, bare output shaft and three-wire lead.
+[Kit lesson 9](https://www.uastem.com/wp-content/uploads/2021/10/Elegoo_Super_Starter_Kit_for_UNO_V1.0.2019.09.17.pdf#page=72)
+lists an SG90. Confirm the side label before treating that as the actual model.
+Expected factory lead mapping for the proposed channel 0 test:
+
+| Servo wire | PCA9685 row |
+| --- | --- |
+| Orange | PWM (yellow) |
+| Red | V+ (red) |
+| Brown | GND (black) |
+
+Keep unplugged until the driver passes I2C detection and the servo supply
+voltage, polarity and transient current capacity are verified.
