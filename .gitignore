@@ -11,3 +11,6 @@ __pycache__/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Arduino sketch build outputs
+/firmware/*/build/
