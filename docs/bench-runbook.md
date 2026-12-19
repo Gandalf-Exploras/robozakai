@@ -1,7 +1,7 @@
-# Bench runbook · bench-2
+# Bench runbook · bench-3
 
 Use this procedure for the paired Windows PC, one ESP32 DEVKITV1 and
-one PCA9685. Keep the SG90, robot servos and second driver disconnected.
+one or two PCA9685 drivers. Keep the SG90, robot servos and second driver disconnected.
 See the [inventory](../hardware/README.md) and [editable sketch](../hardware/devkitv1.fzz).
 
 ![Battery-powered logic wiring](../hardware/devkitv1.svg)
@@ -21,7 +21,7 @@ See the [inventory](../hardware/README.md) and [editable sketch](../hardware/dev
    guide](../firmware/README.md#direct-wi-fi-ota-windows-single-bench-esp32).
 
 ```powershell
-.\.venv\Scripts\python.exe -B software/ota_direct.py --current bench-2
+.\.venv\Scripts\python.exe -B software/ota_direct.py --current bench-3
 ```
 
 The client deliberately sends a bad token first. Expect rejection,
@@ -29,10 +29,14 @@ then a reply like the one below and restoration of the previous network.
 
 ```text
 Wrong token rejected
-ROBOZAK bench-2 0x40 MODE1=11 MODE2=04 PRE_SCALE=1E
+ROBOZAK bench-3 0x40 MODE1=11 MODE2=04 PRE_SCALE=1E 0x41 NO_ACK
 Windows original Wi-Fi restored.
 ```
 
+With only the first driver attached, NO_ACK at 0x41 is expected.
+For board 2 alone expect NO_ACK at 0x40 and register values at 0x41.
+With both installed, require register values for both addresses. NO_ACK
+at an expected address, BUS_ERROR or READ_FAILED calls for a wiring check with power off.
 Check the actual lines. A version match alone does not confirm I2C.
 These hexadecimal values describe the observed initial state, not a
 servo calibration. The status command transfers no firmware.
@@ -54,3 +58,11 @@ servo calibration. The status command transfers no firmware.
 Record the source, version, readings, resets and test duration. The
 [SG90 follow-up](https://github.com/Gandalf-Exploras/robozakai/issues/13)
 covers load qualification before any motion.
+
+
+## Before the SG90 test
+
+Use the [two-driver allocation](../hardware/README.md#two-driver-allocation-bench-3).
+Identify board 2 at 0x41 in isolation, then verify both addresses together.
+Only board 2 channel 0 (ID 16) is reserved for this test. Never redirect
+a missing target to the body driver. Bench-3 performs no motor control.

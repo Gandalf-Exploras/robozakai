@@ -3,8 +3,9 @@
 #include <Preferences.h>
 #include <Update.h>
 #include <Wire.h>
+#include "servo_channels.h"
 
-constexpr char VERSION[] = "bench-2";
+constexpr char VERSION[] = "bench-3";
 constexpr char SSID[] = "RoboZakBench-9B62";
 constexpr uint32_t WINDOW_MS = 180000;
 NetworkServer server(38473);
@@ -14,24 +15,36 @@ bool active = false;
 uint32_t opened, lastReport;
 bool busReady;
 
-void report(Print &out) {
+void reportDriver(Print &out, uint8_t address) {
+  out.printf(" 0x%02X ", address);
+  Wire.beginTransmission(address);
+  const uint8_t status = Wire.endTransmission();
+  if (status != 0) {
+    out.print(status == 2 ? "NO_ACK" : "BUS_ERROR");
+    return;
+  }
   uint8_t values[3];
   const uint8_t regs[] = {0, 1, 0xFE};
-  out.printf("ROBOZAK %s ", VERSION);
   for (int i = 0; i < 3; ++i) {
-    if (!busReady) {
-      out.println("I2C_INIT_FAILED");
-      return;
-    }
-    Wire.beginTransmission(0x40);
+    Wire.beginTransmission(address);
     Wire.write(regs[i]);
-    if (Wire.endTransmission(false) || Wire.requestFrom(0x40, 1) != 1) {
-      out.println("0x40 READ_FAILED");
+    if (Wire.endTransmission(false) || Wire.requestFrom(address, 1) != 1) {
+      out.print("READ_FAILED");
       return;
     }
     values[i] = Wire.read();
   }
-  out.printf("0x40 MODE1=%02X MODE2=%02X PRE_SCALE=%02X\n", values[0], values[1], values[2]);
+  out.printf("MODE1=%02X MODE2=%02X PRE_SCALE=%02X", values[0], values[1], values[2]);
+}
+
+void report(Print &out) {
+  out.printf("ROBOZAK %s", VERSION);
+  if (!busReady) {
+    out.println(" I2C_INIT_FAILED");
+    return;
+  }
+  for (uint8_t address : servo::addresses) reportDriver(out, address);
+  out.println();
 }
 
 void startAP() {

@@ -2,7 +2,7 @@
 
 An experimental project to explore modern control and interaction for the RoboZak robot.
 
-The bench controller is an ESP32 DEVKITV1 running bench-2. It reads a PCA9685 over I2C and accepts direct Wi-Fi firmware updates from Windows. Battery-powered communication passed two short checks. Servo power and motion remain untested.
+The bench controller is an ESP32 DEVKITV1 with bench-3 firmware. It checks up to two PCA9685 boards over I2C and accepts direct Wi-Fi firmware updates from Windows. Battery-powered communication passed two short checks. Servo power and motion remain untested.
 
 Start with the [bench runbook](docs/bench-runbook.md) for a read-only check. Keep motion limits deterministic and independent of AI output.
 
