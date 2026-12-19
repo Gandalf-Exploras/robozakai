@@ -86,7 +86,7 @@ Local reference videos in the original disc archive:
 - CD1/video/rzak_servo.swf
 - CD2/video/dea_zak_c02_servomotoreABC.swf
 
-### ELEGOO kit micro servo (SG90)
+### ELEGOO kit micro servo (SG90, 9 g nominal)
 
 The top view shows a blue case, bare output shaft and three-wire lead.
 [Kit lesson 9](https://www.uastem.com/wp-content/uploads/2021/10/Elegoo_Super_Starter_Kit_for_UNO_V1.0.2019.09.17.pdf#page=72)
