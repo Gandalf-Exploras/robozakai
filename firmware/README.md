@@ -66,7 +66,7 @@ python software/read_serial.py COM3 --seconds 8
 2026-12-19, board 1, ESP32 core 4.0.0: upload failed at 921600 baud,
 then succeeded at 115200 with flash verification. Four consecutive reads
 returned `0x40 MODE1=11 MODE2=04 PRE_SCALE=1E` (hex). This confirms
-communication only. Servo power, motion and the second board remain untested.
+communication only. See the [isolated SG90 test](../docs/bench-runbook.md#wi-fi-bench-exception-for-one-isolated-sg90) for the separate USB-powered trial. The second driver remains untested.
 
 ## Direct Wi-Fi OTA (Windows, single bench ESP32)
 

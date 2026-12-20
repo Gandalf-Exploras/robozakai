@@ -68,9 +68,9 @@ def connect():
     raise RuntimeError("No OTA connection. Reset the ESP32 and retry.")
 
 
-def exchange(token, image, expected):
+def exchange(token, image, expected, sg90=False):
     with connect() as sock, sock.makefile("rb") as reader:
-        sock.settimeout(20)
+        sock.settimeout(45 if sg90 == "fast" else 20)
         sock.sendall(token)
         reply = reader.readline(160).strip()
         if expected is None:
@@ -81,6 +81,14 @@ def exchange(token, image, expected):
         print(reply.decode("ascii", "replace"), flush=True)
         if not reply.startswith(b"ROBOZAK " + expected.encode() + b" "):
             raise RuntimeError("Unexpected device version or credentials")
+        if sg90:
+            command = {True: b"ONCE", "five": b"FIVE", "fast": b"FAST"}[sg90]
+            sock.sendall(struct.pack(">I64s", 0, b"SG90 SINGLE 0x40 CH0 " + command))
+            result = reader.readline(100).strip()
+            if result != b"DONE PWM OFF":
+                raise RuntimeError(f"Check servo power, no retry: {result!r}")
+            print("DONE PWM OFF")
+            return
         sock.sendall(struct.pack(">I", len(image)) + hashlib.sha256(image).hexdigest().encode())
         if not image:
             return
@@ -99,7 +107,13 @@ def main():
     parser.add_argument("--current", required=True)
     parser.add_argument("--image", type=Path)
     parser.add_argument("--new")
+    motion = parser.add_mutually_exclusive_group()
+    motion.add_argument("--sg90-fast", dest="sg90_once", action="store_const", const="fast", help="25 faster oscillations on isolated CH0")
+    motion.add_argument("--sg90-five", dest="sg90_once", action="store_const", const="five", help="Five slow oscillations on isolated CH0")
+    motion.add_argument("--sg90-once", action="store_true", help="Move isolated SG90 CH0 once per boot over Wi-Fi.")
     args = parser.parse_args()
+    if args.sg90_once and (args.current != "sg90-single-v5" or args.image or args.pair):
+        parser.error("Use motion only with --current sg90-single-v5, without pairing or update")
     if bool(args.image) != bool(args.new):
         parser.error("Provide --image and --new together")
     image = args.image.read_bytes() if args.image else b""
@@ -115,7 +129,7 @@ def main():
             try:
                 if not attempt:
                     exchange(b"!" * 32, b"", None)
-                    exchange(token, image, args.current)
+                    exchange(token, image, args.current, args.sg90_once)
                 else:
                     exchange(token, b"", args.new)
             finally:

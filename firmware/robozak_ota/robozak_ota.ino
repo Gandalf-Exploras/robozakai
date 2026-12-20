@@ -5,7 +5,12 @@
 #include <Wire.h>
 #include "servo_channels.h"
 
+#ifdef RZ_SG90_SINGLE
+#include "sg90_single.h"
+constexpr char VERSION[] = "sg90-single-v5";
+#else
 constexpr char VERSION[] = "bench-3";
+#endif
 constexpr char SSID[] = "RoboZakBench-9B62";
 constexpr uint32_t WINDOW_MS = 180000;
 NetworkServer server(38473);
@@ -91,6 +96,14 @@ bool handleClient(NetworkClient &c) {
   if (!receiveExact(c, header + 32, 68, start)) return false;
   uint32_t size = 0;
   for (int i = 32; i < 36; ++i) size = (size << 8) | header[i];
+#ifdef RZ_SG90_SINGLE
+  const bool fast = !strcmp((char *)header + 36, "SG90 SINGLE 0x40 CH0 FAST");
+  const bool sweep = fast || !strcmp((char *)header + 36, "SG90 SINGLE 0x40 CH0 FIVE");
+  if (!size && busReady && (sweep || !strcmp((char *)header + 36, "SG90 SINGLE 0x40 CH0 ONCE"))) {
+    runOnce(c, sweep, fast);
+    return false;
+  }
+#endif
   if (!size) return false;
   if (size > ESP.getFreeSketchSpace() || !Update.begin(size, U_FLASH)) return false;
   if (!Update.setSHA256((char *)header + 36)) {
@@ -119,6 +132,9 @@ void setup() {
   Serial.begin(115200);
   WiFi.persistent(false);
   busReady = Wire.begin(21, 22, 100000);
+#ifdef RZ_SG90_SINGLE
+  if (busReady) writeReg(0xFD, 0x10);
+#endif
   if (!prefs.begin("rz-ota", false)) return;
   key = prefs.getString("key", "");
   if (key.length() == 64) startAP();
@@ -134,12 +150,14 @@ void loop() {
       startAP();
     }
   }
+#ifndef RZ_SG90_SINGLE
   if (active && millis() - opened >= WINDOW_MS) {
     server.end();
     WiFi.mode(WIFI_OFF);
     active = false;
     Serial.println("AP_CLOSED");
   }
+#endif
   if (active) {
     NetworkClient client = server.accept();
     if (client) {

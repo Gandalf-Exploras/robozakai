@@ -60,9 +60,52 @@ Record the source, version, readings, resets and test duration. The
 covers load qualification before any motion.
 
 
-## Before the SG90 test
+## Before the two-driver SG90 test
 
 Use the [two-driver allocation](../hardware/README.md#two-driver-allocation-bench-3).
 Identify board 2 at 0x41 in isolation, then verify both addresses together.
 Only board 2 channel 0 (ID 16) is reserved for this test. Never redirect
 a missing target to the body driver. Bench-3 performs no motor control.
+
+## Wi-Fi bench exception for one isolated SG90
+
+Use Wi-Fi for diagnostics, OTA and commands. USB supplies logic power
+and is a recovery path if Wi-Fi fails. The separate build below keeps
+the paired AP open until power-off. Flash only with servo power disconnected.
+
+```powershell
+arduino-cli compile --fqbn esp32:esp32:esp32 --build-property "compiler.cpp.extra_flags=-DRZ_SG90_SINGLE" --output-dir "$env:TEMP\rz-sg90-wifi" firmware/robozak_ota
+.\.venv\Scripts\python.exe -B software/ota_direct.py --current sg90-single-v5
+```
+
+The second command checks status after OTA installation. Only use
+this build on an isolated 0x40 with CH0 free of mechanical load, no
+body servos and no second board. Verify the separate 5 V supply under
+load and common ground first. Keep a physical power disconnect nearby.
+Add `--sg90-once` to the authenticated Wi-Fi status command for
+one centre/offset/centre cycle per boot. Alternatively use `--sg90-five` for five slow oscillations over about 12 seconds. Use `--sg90-fast` for 25 oscillations with the same amplitude over about 30 seconds. All three commands share the same one-shot lock. Initial centring may travel far.
+PWM shuts off after the sequence. BOOT is not an interlock. Cut servo power if the bus
+fails or motion is unexpected. Restore diagnostic firmware before attaching
+body servos.
+
+### 2026-12-20 bench results
+
+PC USB powered the ESP32. Direct Wi-Fi carried OTA and motion commands.
+Only 0x40 responded. One unloaded SG90 moved on CH0. A separate ASUS
+adapter fed the ELEGOO Power MB V2 through USB-A. This input path remains
+unverified. Use a regulated 5 V servo supply for the next trial.
+
+| Test | Meter reading at servo supply |
+|---|---:|
+| Before connecting the servo | 4.85 V |
+| Idle | 4.84 V |
+| Five slow cycles, lowest observed | 4.82 V |
+| 25 faster cycles, lowest observed | 4.75 V |
+
+Both sweeps reported `DONE PWM OFF`. Motion appeared jerky. The meter
+may miss transients. The 4.75 V reading fell below 4.8 V. Current, heating,
+reset counts and the cause of the jerks remain unknown. No battery load
+test or full-body qualification was performed. Before expanding beyond
+this trial, repeat with stable power, verify 0x41 alone and together with
+0x40, update the Fritzing views and check wiring, protection, clearance
+through joint travel and peak loads as each limb is added.
