@@ -96,7 +96,7 @@ Local reference videos in the original disc archive:
 The top view shows a blue case, bare output shaft and three-wire lead.
 [Kit lesson 9](https://www.uastem.com/wp-content/uploads/2021/10/Elegoo_Super_Starter_Kit_for_UNO_V1.0.2019.09.17.pdf#page=72)
 lists the same SG90 model confirmed by the owner from the label.
-Expected factory lead mapping for the proposed channel 0 test:
+Expected factory lead mapping for the board 2 channel 0 test:
 
 | Servo wire | PCA9685 row |
 | --- | --- |
@@ -148,3 +148,58 @@ Two independent Wi-Fi status sessions without serial access returned
 Windows restored its original Wi-Fi after each check. This verifies short
 battery-powered communication only. No servo load, temperature, runtime
 or supply voltage under load was tested.
+
+### Two-driver allocation (bench-3)
+
+Both drivers share D21/SDA, D22/SCL, 3.3 V logic and ground.
+Reserve all 16 outputs on 0x40 for body servos. For the unloaded SG90
+test use only logical ID 16 on board 2 (0x41, local channel 0). This is
+the future head route. Never substitute channel 0 of board 1 if 0x41
+is unavailable. A missing second driver is acceptable for logic checks only.
+Do not attach two boards at their factory address. With power removed,
+verify the second board markings before bridging only A0. Check each
+board individually at its intended address before combining them.
+Leave motor power disconnected during identification.
+
+| Logical IDs | Address | Local channels | Planned use |
+| --- | --- | --- | --- |
+| 0–9 | 0x40 | 0–9 | Legs |
+| 10–15 | 0x40 | 10–15 | Arms |
+| 16 | 0x41 | 0 | SG90 bench test, then head |
+| 17–31 | 0x41 | 1–15 | Reserved |
+
+The [routing helper](../firmware/robozak_ota/servo_channels.h) rejects
+IDs outside 0–31. This is a proposed allocation, not joint calibration.
+The firmware only probes addresses and reads registers. No PWM writes.
+For original Hitec leads, grey identifies signal, centre black is positive
+and outer black is ground. Verify connector orientation before use.
+
+With the green terminal at the top of the [pictured board](../docs/devices/pca9685/front.jpg),
+the six right-edge holes repeat the left header. Confirm continuity by
+label with power removed. Fit a header or solder individual leads to the
+needed holes. Never bridge adjacent header holes.
+
+```text
+Board 1 right edge       Board 2 left header
+GND  ------------------- GND
+OE   open                OE   open
+SCL  ------------------- SCL
+SDA  ------------------- SDA
+VCC  ------------------- VCC
+V+   open                V+   open
+```
+
+The [address bridge](https://learn.adafruit.com/16-channel-pwm-servo-driver/chaining-drivers)
+is a separate pair of pads on board 2. Confirm A0 on the actual board
+before soldering. Avoid routing motor current through side headers.
+
+### Battery placement under evaluation
+
+On 2026-12-20 the owner confirmed a static fit for three ENEGON 9 V
+units inside the torso. Electrical suitability remains unverified.
+Check clearance with clips, cable bends, insulation and retention
+throughout shoulder travel. Allow for removal and a protected cable exit.
+Log rail minima, peak current, temperature, resets and runtime for logic,
+two drivers, then a qualified unloaded SG90 supply and later each sensor.
+If needed, evaluate separate regulated supplies with a shared reference.
+Do not connect ENEGON packs together or treat the output clip as a charger.

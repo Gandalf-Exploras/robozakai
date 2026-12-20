@@ -66,7 +66,7 @@ python software/read_serial.py COM3 --seconds 8
 2026-12-19, board 1, ESP32 core 4.0.0: upload failed at 921600 baud,
 then succeeded at 115200 with flash verification. Four consecutive reads
 returned `0x40 MODE1=11 MODE2=04 PRE_SCALE=1E` (hex). This confirms
-communication only. Servo power, motion and the second board remain untested.
+communication only. See the [isolated SG90 test](../docs/bench-runbook.md#wi-fi-bench-exception-for-one-isolated-sg90) for the separate USB-powered trial. The second driver remains untested.
 
 ## Direct Wi-Fi OTA (Windows, single bench ESP32)
 
@@ -83,7 +83,7 @@ or USB recovery** (substitute the actual port).
 ```powershell
 arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir "$env:TEMP\rz-build" firmware/robozak_ota
 arduino-cli upload --fqbn esp32:esp32:esp32 --upload-property upload.speed=115200 -p COM3 --input-dir "$env:TEMP\rz-build" firmware/robozak_ota
-.\.venv\Scripts\python.exe software/ota_direct.py --pair COM3 --current bench-2
+.\.venv\Scripts\python.exe software/ota_direct.py --pair COM3 --current bench-3
 ```
 
 Pair once on a trusted USB connection. The Windows helper generates two
@@ -94,7 +94,7 @@ commit it. A normal sketch upload preserves NVS. Loss of the pairing
 record requires USB recovery and clearing the rz-ota key before pairing
 again. Do not erase unrelated settings.
 
-For later updates, change VERSION (e.g. bench-3), preserve the OTA code,
+To upgrade from bench-2 to bench-3, preserve the existing pairing,
 repeat only the compile command, then reset the board and run:
 
 ```powershell

@@ -1,8 +1,8 @@
 # Computer software
 
-For the paired bench-2 ESP32 use the [status runbook](../docs/bench-runbook.md) or the [firmware update guide](../firmware/README.md#direct-wi-fi-ota-windows-single-bench-esp32).
+For the paired bench-3 ESP32 use the [status runbook](../docs/bench-runbook.md) or the [firmware update guide](../firmware/README.md#direct-wi-fi-ota-windows-single-bench-esp32).
 
-**The older LAN and direct diagnostic scripts below replace the installed sketch and restore the USB diagnostic.** They do not restore bench-2.
+**The older LAN and direct diagnostic scripts below replace the installed sketch and restore the USB diagnostic.** They do not restore bench-3.
 
 ## List serial ports (Windows)
 
